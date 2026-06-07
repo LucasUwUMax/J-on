@@ -2,7 +2,7 @@ local redzlib = loadstring(game:HttpGet("https://raw.githubusercontent.com/minhd
 
 local Window = redzlib:MakeWindow({
   Title = "Cherry Hub",
-  SubTitle = "v3.7 - Fling Fix",
+  SubTitle = "v3.8 - Max Power",
   SaveFolder = "CherryMM2"
 })
 
@@ -11,12 +11,11 @@ Window:AddMinimizeButton({
     Corner = { CornerRadius = UDim.new(35, 1) },
 })
 
-local lp = game.Players.LocalPlayer
-local Players = game:GetService("Players")
+local lp        = game.Players.LocalPlayer
+local Players   = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
--- CONFIGURACOES GLOBAIS
 local ESP_ENABLED           = false
 local ESP_ASSASSINO_ENABLED = false
 local HITBOX_ENABLED        = false
@@ -68,6 +67,10 @@ local function getPlayerNames()
     return n
 end
 
+local function getHRP(player)
+    return player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+end
+
 -- =============================================
 -- ESP
 -- =============================================
@@ -92,13 +95,13 @@ local function applyESP(p, color, label)
         hl.FillColor = color
     else
         hl = Instance.new("Highlight")
-        hl.Name                = "CherryHighlight"
-        hl.FillColor           = color
-        hl.OutlineColor        = Color3.new(1,1,1)
-        hl.FillTransparency    = 0.3
+        hl.Name = "CherryHighlight"
+        hl.FillColor = color
+        hl.OutlineColor = Color3.new(1,1,1)
+        hl.FillTransparency = 0.3
         hl.OutlineTransparency = 0
-        hl.DepthMode           = Enum.HighlightDepthMode.AlwaysOnTop
-        hl.Parent              = p.Character
+        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        hl.Parent = p.Character
     end
 
     local myHRP = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
@@ -106,66 +109,87 @@ local function applyESP(p, color, label)
 
     local bill = p.Character:FindFirstChild("CherryESPBill")
     if not bill then
-        bill              = Instance.new("BillboardGui")
-        bill.Name         = "CherryESPBill"
-        bill.Adornee      = head
-        bill.AlwaysOnTop  = true
-        bill.Size         = UDim2.new(0, 140, 0, 55)
-        bill.StudsOffset  = Vector3.new(0, 2.8, 0)
+        bill = Instance.new("BillboardGui")
+        bill.Name = "CherryESPBill"
+        bill.Adornee = head
+        bill.AlwaysOnTop = true
+        bill.Size = UDim2.new(0,140,0,55)
+        bill.StudsOffset = Vector3.new(0,3,0)
         bill.ResetOnSpawn = false
-        bill.Parent       = p.Character
+        bill.Parent = p.Character
 
         local frame = Instance.new("Frame")
         frame.BackgroundTransparency = 1
-        frame.Size   = UDim2.new(1,0,1,0)
+        frame.Size = UDim2.new(1,0,1,0)
         frame.Parent = bill
 
         local nl = Instance.new("TextLabel")
-        nl.Name = "NameLabel"; nl.BackgroundTransparency = 1
-        nl.Size = UDim2.new(1,0,0.5,0); nl.Position = UDim2.new(0,0,0,0)
-        nl.Font = Enum.Font.GothamBold; nl.TextSize = 14
-        nl.TextStrokeTransparency = 0; nl.TextStrokeColor3 = Color3.new(0,0,0)
-        nl.TextColor3 = color; nl.Text = p.Name; nl.Parent = frame
+        nl.Name = "NameLabel"
+        nl.BackgroundTransparency = 1
+        nl.Size = UDim2.new(1,0,0.5,0)
+        nl.Font = Enum.Font.GothamBold
+        nl.TextSize = 14
+        nl.TextStrokeTransparency = 0
+        nl.TextStrokeColor3 = Color3.new(0,0,0)
+        nl.TextColor3 = color
+        nl.Text = p.Name
+        nl.Parent = frame
 
         local il = Instance.new("TextLabel")
-        il.Name = "InfoLabel"; il.BackgroundTransparency = 1
-        il.Size = UDim2.new(1,0,0.5,0); il.Position = UDim2.new(0,0,0.5,0)
-        il.Font = Enum.Font.Gotham; il.TextSize = 12
-        il.TextStrokeTransparency = 0; il.TextStrokeColor3 = Color3.new(0,0,0)
+        il.Name = "InfoLabel"
+        il.BackgroundTransparency = 1
+        il.Size = UDim2.new(1,0,0.5,0)
+        il.Position = UDim2.new(0,0,0.5,0)
+        il.Font = Enum.Font.Gotham
+        il.TextSize = 12
+        il.TextStrokeTransparency = 0
+        il.TextStrokeColor3 = Color3.new(0,0,0)
         il.TextColor3 = Color3.new(1,1,1)
-        il.Text = label .. " | " .. dist .. "m"; il.Parent = frame
+        il.Text = label.." | "..dist.."m"
+        il.Parent = frame
     else
-        local frame = bill:FindFirstChildOfClass("Frame")
-        if frame then
-            local il = frame:FindFirstChild("InfoLabel")
-            local nl = frame:FindFirstChild("NameLabel")
-            if il then il.Text       = label .. " | " .. dist .. "m" end
+        local f = bill:FindFirstChildOfClass("Frame")
+        if f then
+            local il = f:FindFirstChild("InfoLabel")
+            local nl = f:FindFirstChild("NameLabel")
+            if il then il.Text = label.." | "..dist.."m" end
             if nl then nl.TextColor3 = color end
         end
     end
 end
 
-local function getPlayerRole(p)
+local function getRole(p)
     if not p or not p.Character then return "inocente" end
     local hasKnife = p.Character:FindFirstChild("Knife")    or p.Backpack:FindFirstChild("Knife")
     local hasGun   = p.Character:FindFirstChild("Gun")      or p.Backpack:FindFirstChild("Gun")
                   or p.Character:FindFirstChild("Revolver") or p.Backpack:FindFirstChild("Revolver")
-    local roleTag  = p.Character:FindFirstChild("RoleTag")  or p:FindFirstChild("RoleTag")
-    if roleTag and roleTag:IsA("StringValue") then
-        local r = roleTag.Value:lower()
+    local tag = p.Character:FindFirstChild("RoleTag") or p:FindFirstChild("RoleTag")
+    if tag and tag:IsA("StringValue") then
+        local r = tag.Value:lower()
         if r:find("murder") or r:find("killer") then return "murder" end
-        if r:find("sheriff") or r:find("xerife") then return "xerife" end
+        if r:find("sheriff") or r:find("xerife")  then return "xerife"  end
+    end
+    -- Tenta ler pelo team/leaderstats
+    local ls = p:FindFirstChild("leaderstats")
+    if ls then
+        local role = ls:FindFirstChild("Role") or ls:FindFirstChild("role")
+        if role then
+            local r = tostring(role.Value):lower()
+            if r:find("murder") or r:find("killer") then return "murder" end
+            if r:find("sheriff") or r:find("xerife")  then return "xerife"  end
+        end
     end
     if hasKnife then return "murder" end
     if hasGun   then return "xerife" end
     return "inocente"
 end
 
+-- ESP loop
 task.spawn(function()
-    while task.wait(0.25) do
+    while task.wait(0.2) do
         for _, p in pairs(Players:GetPlayers()) do
             if p == lp or not p.Character then continue end
-            local role = getPlayerRole(p)
+            local role = getRole(p)
             if ESP_ENABLED then
                 if role == "murder" then
                     applyESP(p, Color3.fromRGB(255,50,50), "Assassino")
@@ -182,7 +206,7 @@ task.spawn(function()
                 else
                     removeESP(p)
                 end
-            elseif playerEspEnabled and p == selectedPlayer then
+            elseif playerEspEnabled and (p == selectedPlayer or p == devSelectedPlayer) then
                 applyESP(p, Color3.fromRGB(255,255,0), "Alvo")
             else
                 removeESP(p)
@@ -192,75 +216,103 @@ task.spawn(function()
 end)
 
 -- =============================================
--- FLING NORMAL CORRIGIDO
--- Tracking mais agressivo: teleporta diretamente
--- em cima do alvo sem predicao excessiva,
--- aplica velocidade instantanea para fling rapido
+-- CORE FLING: metodo spin + colisao
+-- O metodo mais eficaz no Roblox FE:
+-- Gira o proprio HRP em velocidade extrema
+-- e teleporta em cima do alvo para colisao
+-- =============================================
+local function spinFling(targetPlayer)
+    if not targetPlayer then return end
+    local myChar = lp.Character
+    local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local tHRP   = getHRP(targetPlayer)
+    if not myHRP or not tHRP then return end
+
+    local savedCF = myHRP.CFrame
+    local hum     = myChar:FindFirstChildOfClass("Humanoid")
+    if hum then hum.PlatformStand = true end
+
+    -- Spin extremo no proprio HRP
+    myHRP.AssemblyAngularVelocity = Vector3.new(9e8, 9e8, 9e8)
+
+    -- Teleporta em cima do alvo
+    myHRP.CFrame = CFrame.new(tHRP.Position)
+
+    -- Aplica velocidade brutal nos dois
+    local function blast()
+        local vx = math.random(0,1)==0 and 9e8 or -9e8
+        local vz = math.random(0,1)==0 and 9e8 or -9e8
+        myHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e8, vz)
+        myHRP.AssemblyAngularVelocity = Vector3.new(9e8, 9e8, 9e8)
+        local t2 = getHRP(targetPlayer)
+        if t2 then
+            t2.AssemblyLinearVelocity  = Vector3.new(vx, 9e8, vz)
+            t2.AssemblyAngularVelocity = Vector3.new(9e8, 9e8, 9e8)
+        end
+    end
+
+    for i = 1, 5 do
+        blast()
+        task.wait()
+    end
+
+    if hum then hum.PlatformStand = false end
+    task.wait(0.1)
+    for i = 1, 5 do
+        myHRP.CFrame                  = savedCF
+        myHRP.AssemblyLinearVelocity  = Vector3.new(0,0,0)
+        myHRP.AssemblyAngularVelocity = Vector3.new(0,0,0)
+        task.wait()
+    end
+end
+
+-- =============================================
+-- FLING NORMAL (tracking agressivo)
+-- Teleporta multiplas vezes em cima do alvo
+-- com spin para garantir colisao
 -- =============================================
 local function executeFling(targetPlayer)
     if not targetPlayer then return end
     local myChar = lp.Character
     local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
-    if not myHRP then return end
-    local tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if not tHRP then return end
+    local tHRP   = getHRP(targetPlayer)
+    if not myHRP or not tHRP then return end
 
-    local savedPos = myHRP.CFrame
-
-    -- Desativa fisica temporariamente para teleporte instantaneo
-    local hum = myChar:FindFirstChildOfClass("Humanoid")
+    local savedCF = myHRP.CFrame
+    local hum     = myChar:FindFirstChildOfClass("Humanoid")
     if hum then hum.PlatformStand = true end
 
-    local bv = Instance.new("BodyVelocity")
-    bv.MaxForce = Vector3.new(1,1,1) * math.huge
-    bv.Velocity = Vector3.new(0,0,0)
-    bv.Parent   = myHRP
-
-    local bav = Instance.new("BodyAngularVelocity")
-    bav.MaxTorque       = Vector3.new(1,1,1) * math.huge
-    bav.AngularVelocity = Vector3.new(9e8,9e8,9e8)
-    bav.Parent          = myHRP
-
-    local angle     = 0
     local startTime = tick()
     local hit       = false
 
     repeat
-        tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+        tHRP = getHRP(targetPlayer)
         if not tHRP then break end
 
-        angle = angle + 180
+        -- Teleporta DIRETO em cima (sem predicao, direto no alvo)
+        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(0,0.2,0))
 
-        -- Teleporta direto em cima do alvo (sem predicao excessiva)
-        -- Usa posicao exata + pequeno offset de colisao
-        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(0, 0.5, 0))
-                     * CFrame.Angles(math.rad(angle), math.rad(angle), math.rad(angle * 0.5))
+        -- Spin + velocidade maxima
+        myHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
 
-        -- Velocidade brutal e imediata em todas as direcoes
-        local vx = math.random(0,1) == 0 and 9e8 or -9e8
-        local vz = math.random(0,1) == 0 and 9e8 or -9e8
-        bv.Velocity                       = Vector3.new(vx, 9e8, vz)
-        myHRP.AssemblyLinearVelocity      = Vector3.new(9e8, 9e8, 9e8)
-        myHRP.AssemblyAngularVelocity     = Vector3.new(9e8, 9e8, 9e8)
+        local vx = math.random(0,1)==0 and 9e8 or -9e8
+        local vz = math.random(0,1)==0 and 9e8 or -9e8
+        myHRP.AssemblyLinearVelocity = Vector3.new(vx, 9e8, vz)
 
-        -- Aplica velocidade tambem no alvo diretamente (fling instantaneo)
-        if not hit then
-            tHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e8, vz)
-            tHRP.AssemblyAngularVelocity = Vector3.new(9e8, 9e8, 9e8)
-            hit = true
-        end
+        -- Aplica no alvo tambem
+        tHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e8, vz)
+        tHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
+        hit = true
 
         task.wait()
-    until (tHRP and tHRP.Velocity.Magnitude > 500)
-        or tick() > startTime + 1.5
+    until hit
+        or tick() > startTime + 2
         or not targetPlayer.Parent
 
-    bv:Destroy()
-    bav:Destroy()
     if hum then hum.PlatformStand = false end
-
-    for i = 1, 8 do
-        myHRP.CFrame                  = savedPos
+    task.wait(0.1)
+    for i = 1, 6 do
+        myHRP.CFrame                  = savedCF
         myHRP.AssemblyLinearVelocity  = Vector3.new(0,0,0)
         myHRP.AssemblyAngularVelocity = Vector3.new(0,0,0)
         task.wait()
@@ -268,88 +320,72 @@ local function executeFling(targetPlayer)
 end
 
 -- =============================================
--- GHOST FLING MELHORADO
--- Desync mais agressivo + forca maior
+-- GHOST FLING MAX (desync + spin brutal)
+-- Ancora posicao no server via WeldConstraint
+-- enquanto executa fling em outro lugar
 -- =============================================
 local function executeGhostFling(targetPlayer)
     if not targetPlayer then return end
     local myChar = lp.Character
     local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
-    if not myHRP then return end
-    local tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if not tHRP then return end
+    local tHRP   = getHRP(targetPlayer)
+    if not myHRP or not tHRP then return end
 
-    local savedCFrame = myHRP.CFrame
-    local hum = myChar:FindFirstChildOfClass("Humanoid")
+    local savedCF = myHRP.CFrame
+    local hum     = myChar:FindFirstChildOfClass("Humanoid")
     if hum then hum.PlatformStand = true end
 
-    -- Ghost anchor: faz o server achar que estamos parados
-    local ghostPart = Instance.new("Part")
-    ghostPart.Anchored     = true
-    ghostPart.CanCollide   = false
-    ghostPart.Size         = Vector3.new(2,2,2)
-    ghostPart.CFrame       = savedCFrame
-    ghostPart.Transparency = 1
-    ghostPart.Name         = "GhostAnchor"
-    ghostPart.Parent       = workspace
+    -- Cria ancora invisivel no lugar atual
+    local anchor = Instance.new("Part")
+    anchor.Anchored     = true
+    anchor.CanCollide   = false
+    anchor.Transparency = 1
+    anchor.Size         = Vector3.new(1,1,1)
+    anchor.CFrame       = savedCF
+    anchor.Parent       = workspace
 
-    -- Ancora o HRP no ghost (desync)
-    local weld = Instance.new("WeldConstraint")
-    weld.Part0  = ghostPart
-    weld.Part1  = myHRP
-    weld.Parent = ghostPart
+    -- Weld para dessinc com o server
+    local weld    = Instance.new("WeldConstraint")
+    weld.Part0    = anchor
+    weld.Part1    = myHRP
+    weld.Parent   = anchor
 
-    task.wait(0.08)
+    task.wait(0.1) -- deixa o server registrar a posicao "parada"
 
-    -- Remove weld e começa o fling enquanto server ve posicao antiga
+    -- Remove weld e aplica o fling enquanto server ve posicao antiga
     weld:Destroy()
 
-    local bv = Instance.new("BodyVelocity")
-    bv.MaxForce = Vector3.new(1,1,1) * math.huge
-    bv.Velocity = Vector3.new(0,0,0)
-    bv.Parent   = myHRP
-
-    local bav = Instance.new("BodyAngularVelocity")
-    bav.MaxTorque       = Vector3.new(1,1,1) * math.huge
-    bav.AngularVelocity = Vector3.new(9e9,9e9,9e9)
-    bav.Parent          = myHRP
-
-    local angle     = 0
     local startTime = tick()
-    local hit       = false
+    local passes    = 0
 
     repeat
-        tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+        tHRP = getHRP(targetPlayer)
         if not tHRP then break end
-        angle = angle + 200
+        passes = passes + 1
 
-        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(0,0.5,0))
-                     * CFrame.Angles(math.rad(angle), math.rad(angle), math.rad(angle))
+        -- Teleporta em cima do alvo
+        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(0,0.2,0))
 
-        local vx = math.random(0,1) == 0 and 9e9 or -9e9
-        local vz = math.random(0,1) == 0 and 9e9 or -9e9
-        bv.Velocity                   = Vector3.new(vx, 9e9, vz)
-        myHRP.AssemblyLinearVelocity  = Vector3.new(9e9,9e9,9e9)
+        -- Spin e velocidade extrema (maior que fling normal)
         myHRP.AssemblyAngularVelocity = Vector3.new(9e9,9e9,9e9)
 
-        if not hit then
-            tHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e9, vz)
-            tHRP.AssemblyAngularVelocity = Vector3.new(9e9,9e9,9e9)
-            hit = true
-        end
+        local vx = math.random(0,1)==0 and 9e9 or -9e9
+        local vz = math.random(0,1)==0 and 9e9 or -9e9
+        myHRP.AssemblyLinearVelocity = Vector3.new(vx, 9e9, vz)
+
+        tHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e9, vz)
+        tHRP.AssemblyAngularVelocity = Vector3.new(9e9,9e9,9e9)
 
         task.wait()
-    until (tHRP and tHRP.Velocity.Magnitude > 1000)
+    until passes >= 8
         or tick() > startTime + 2.5
         or not targetPlayer.Parent
 
-    ghostPart:Destroy()
-    bv:Destroy()
-    bav:Destroy()
+    anchor:Destroy()
     if hum then hum.PlatformStand = false end
-
-    for i = 1, 10 do
-        myHRP.CFrame                  = savedCFrame
+    task.wait(0.1)
+    for i = 1, 8 do
+        myHRP.CFrame                  = savedCF
         myHRP.AssemblyLinearVelocity  = Vector3.new(0,0,0)
         myHRP.AssemblyAngularVelocity = Vector3.new(0,0,0)
         task.wait()
@@ -357,85 +393,121 @@ local function executeGhostFling(targetPlayer)
 end
 
 -- =============================================
--- ORBIT FLING CORRIGIDO
--- Agora aplica velocidade no ALVO apos orbitar
--- causando fling real ao inves de so rodar
+-- ORBIT FLING MAX
+-- Orbita em velocidade extrema criando
+-- campo de forca ao redor do alvo,
+-- cada colisao aplica velocidade brutal
 -- =============================================
-local orbitActive = false
 local function executeOrbitFling(targetPlayer)
     if not targetPlayer then return end
     local myChar = lp.Character
     local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
-    if not myHRP then return end
-    local tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if not tHRP then return end
+    local tHRP   = getHRP(targetPlayer)
+    if not myHRP or not tHRP then return end
 
-    local savedPos = myHRP.CFrame
-    orbitActive    = true
-
-    local hum = myChar:FindFirstChildOfClass("Humanoid")
+    local savedCF   = myHRP.CFrame
+    local hum       = myChar:FindFirstChildOfClass("Humanoid")
     if hum then hum.PlatformStand = true end
 
-    local bv = Instance.new("BodyVelocity")
-    bv.MaxForce = Vector3.new(1,1,1) * math.huge
-    bv.Velocity = Vector3.new(0,0,0)
-    bv.Parent   = myHRP
-
-    local bav = Instance.new("BodyAngularVelocity")
-    bav.MaxTorque       = Vector3.new(1,1,1) * math.huge
-    bav.AngularVelocity = Vector3.new(9e8,9e8,9e8)
-    bav.Parent          = myHRP
-
     local angle     = 0
-    local radius    = 2.5
+    local radius    = 2
     local startTime = tick()
-    local orbits    = 0  -- conta voltas completas
+    local passes    = 0
 
     repeat
-        tHRP = targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+        tHRP = getHRP(targetPlayer)
         if not tHRP then break end
 
-        angle  = angle + 30
-        orbits = orbits + 1
+        passes = passes + 1
+        angle  = angle + 45 -- orbita rapida
 
-        local orbitX = math.cos(math.rad(angle)) * radius
-        local orbitZ = math.sin(math.rad(angle)) * radius
+        local ox = math.cos(math.rad(angle)) * radius
+        local oz = math.sin(math.rad(angle)) * radius
 
-        -- Teleporta em orbita ao redor do alvo
-        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(orbitX, 0.5, orbitZ))
+        -- Teleporta na orbita
+        myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(ox, 0.2, oz))
+
+        -- Spin extremo
+        myHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
 
         -- Velocidade apontando PARA o alvo (colisao intencional)
         local dir = (tHRP.Position - myHRP.Position)
-        if dir.Magnitude > 0 then
-            dir = dir.Unit
-        end
-        bv.Velocity                   = dir * 9e9
-        myHRP.AssemblyLinearVelocity  = dir * 9e9
-        myHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
+        if dir.Magnitude > 0 then dir = dir.Unit end
+        myHRP.AssemblyLinearVelocity = dir * 9e8
 
-        -- Apos 2 voltas (24 steps), aplica fling real no alvo
-        if orbits >= 24 then
-            tHRP.AssemblyLinearVelocity  = Vector3.new(
-                math.random(0,1) == 0 and 9e8 or -9e8,
-                9e8,
-                math.random(0,1) == 0 and 9e8 or -9e8
-            )
+        -- A cada 4 passes aplica velocidade brutal no alvo
+        if passes % 4 == 0 then
+            local vx = math.random(0,1)==0 and 9e8 or -9e8
+            local vz = math.random(0,1)==0 and 9e8 or -9e8
+            tHRP.AssemblyLinearVelocity  = Vector3.new(vx, 9e8, vz)
             tHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
-            break
         end
 
         task.wait()
-    until tick() > startTime + 3
-        or not orbitActive
+    until passes >= 32 -- 32 passes = ~8 voltas completas
+        or tick() > startTime + 3
         or not targetPlayer.Parent
 
-    orbitActive = false
-    bv:Destroy()
-    bav:Destroy()
-    if hum then hum.PlatformStand = false end
+    -- Blast final
+    tHRP = getHRP(targetPlayer)
+    if tHRP then
+        tHRP.AssemblyLinearVelocity  = Vector3.new(9e8,9e8,9e8)
+        tHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
+    end
 
+    if hum then hum.PlatformStand = false end
+    task.wait(0.1)
     for i = 1, 8 do
-        myHRP.CFrame                  = savedPos
+        myHRP.CFrame                  = savedCF
+        myHRP.AssemblyLinearVelocity  = Vector3.new(0,0,0)
+        myHRP.AssemblyAngularVelocity = Vector3.new(0,0,0)
+        task.wait()
+    end
+end
+
+-- =============================================
+-- VOID FLING
+-- Calcula direcao oposta ao centro do mapa
+-- e aplica velocidade nessa direcao para
+-- mandar o alvo para o void
+-- =============================================
+local function executeVoidFling(targetPlayer)
+    if not targetPlayer then return end
+    local myChar = lp.Character
+    local myHRP  = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local tHRP   = getHRP(targetPlayer)
+    if not myHRP or not tHRP then return end
+
+    local savedCF = myHRP.CFrame
+    local hum     = myChar:FindFirstChildOfClass("Humanoid")
+    if hum then hum.PlatformStand = true end
+
+    -- Calcula direcao do alvo para longe do centro (0,0,0)
+    local targetPos = tHRP.Position
+    local voidDir   = Vector3.new(targetPos.X, -1, targetPos.Z) -- horizontal + para baixo
+    if voidDir.Magnitude > 0 then voidDir = voidDir.Unit end
+
+    -- Teleporta em cima do alvo
+    myHRP.CFrame = CFrame.new(tHRP.Position + Vector3.new(0,0.2,0))
+    myHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
+
+    -- Aplica velocidade na direcao do void (para baixo e para fora)
+    local voidVelocity = voidDir * 9e8
+    myHRP.AssemblyLinearVelocity = voidVelocity
+
+    -- Aplica no alvo diretamente
+    for i = 1, 5 do
+        tHRP = getHRP(targetPlayer)
+        if not tHRP then break end
+        tHRP.AssemblyLinearVelocity  = voidVelocity + Vector3.new(0,-9e8,0)
+        tHRP.AssemblyAngularVelocity = Vector3.new(9e8,9e8,9e8)
+        task.wait()
+    end
+
+    if hum then hum.PlatformStand = false end
+    task.wait(0.1)
+    for i = 1, 6 do
+        myHRP.CFrame                  = savedCF
         myHRP.AssemblyLinearVelocity  = Vector3.new(0,0,0)
         myHRP.AssemblyAngularVelocity = Vector3.new(0,0,0)
         task.wait()
@@ -540,7 +612,6 @@ local function startCoinFarm()
     end)
 end
 
-
 -- =============================================
 -- HITBOX
 -- =============================================
@@ -549,9 +620,9 @@ local function applyHitbox()
         if p ~= lp and p.Character then
             local r = p.Character:FindFirstChild("HumanoidRootPart")
             if r then
-                r.Size         = Vector3.new(HITBOX_SIZE,HITBOX_SIZE,HITBOX_SIZE)
+                r.Size = Vector3.new(HITBOX_SIZE,HITBOX_SIZE,HITBOX_SIZE)
                 r.Transparency = 0.7
-                r.CanCollide   = false
+                r.CanCollide = false
             end
         end
     end
@@ -570,7 +641,7 @@ local function stopHitbox()
     if hitboxConn then hitboxConn:Disconnect() hitboxConn = nil end
     for _, p in pairs(Players:GetPlayers()) do
         if p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-            p.Character.HumanoidRootPart.Size        = Vector3.new(2,2,1)
+            p.Character.HumanoidRootPart.Size = Vector3.new(2,2,1)
             p.Character.HumanoidRootPart.Transparency = 0
         end
     end
@@ -604,12 +675,11 @@ local function startKillAura()
 end
 
 -- =============================================
--- XERIFE: SILENT AIM + AIMBOT + AUTO SHOOT
--- Silent Aim: so atira quando Murder esta visivel
--- Auto Shoot: teleporta o tiro pro Murder (sem mover o player)
+-- XERIFE
 -- =============================================
 local silentAimConn  = nil
-local lastSilentShot = 0
+local lastShot       = 0
+
 local function startSilentAim()
     if silentAimConn then silentAimConn:Disconnect() end
     silentAimConn = RunService.RenderStepped:Connect(function()
@@ -621,14 +691,9 @@ local function startSilentAim()
         local cam = workspace.CurrentCamera
         local _, onScreen = cam:WorldToScreenPoint(head.Position)
         if not onScreen then return end
-
-        -- Redireciona camera para o Murder
         cam.CFrame = CFrame.new(cam.CFrame.Position, head.Position)
-
-        -- Auto disparo com cooldown de 0.5s para nao spam
-        if tick() - lastSilentShot < 0.5 then return end
-        lastSilentShot = tick()
-
+        if tick() - lastShot < 0.5 then return end
+        lastShot = tick()
         local myChar = lp.Character
         if not myChar then return end
         local gun = myChar:FindFirstChild("Gun")      or lp.Backpack:FindFirstChild("Gun")
@@ -636,10 +701,7 @@ local function startSilentAim()
         if not gun then return end
         if gun.Parent == lp.Backpack then myChar.Humanoid:EquipTool(gun) end
         local handle = gun:FindFirstChild("Handle")
-        -- Move apenas o handle (projetil) para o Murder, NAO move o player
-        if handle then
-            handle.CFrame = head.CFrame
-        end
+        if handle then handle.CFrame = head.CFrame end
     end)
 end
 
@@ -653,18 +715,13 @@ local function startAimbot()
         local head = murder.Character:FindFirstChild("Head")
         if not head then return end
         local cam = workspace.CurrentCamera
-        local screenPos, onScreen = cam:WorldToScreenPoint(head.Position)
+        local sp, onScreen = cam:WorldToScreenPoint(head.Position)
         if onScreen then
-            mousemoverel(
-                screenPos.X - (cam.ViewportSize.X / 2),
-                screenPos.Y - (cam.ViewportSize.Y / 2)
-            )
+            mousemoverel(sp.X-(cam.ViewportSize.X/2), sp.Y-(cam.ViewportSize.Y/2))
         end
     end)
 end
 
--- Auto Shoot: move apenas o Handle do tiro para o Murder
--- O PLAYER NAO SE MOVE, apenas o projetil
 local function autoShootMurder()
     local murder = getMurder()
     if not murder or not murder.Character then return end
@@ -677,19 +734,18 @@ local function autoShootMurder()
         myChar.Humanoid:EquipTool(gun)
         task.wait(0.15)
     end
-    local handle     = gun:FindFirstChild("Handle")
-    local murderHead = murder.Character:FindFirstChild("Head")
-    local murderHRP  = murder.Character:FindFirstChild("HumanoidRootPart")
-    -- Move SOMENTE o handle para o Murder (nao toca no HRP do player local)
-    if handle and murderHRP then
-        handle.CFrame = murderHRP.CFrame
+    local handle = gun:FindFirstChild("Handle")
+    local mHead  = murder.Character:FindFirstChild("Head")
+    local mHRP   = getHRP(murder)
+    if handle and mHRP then
+        handle.CFrame = mHRP.CFrame
         task.wait(0.05)
-        if murderHead then handle.CFrame = murderHead.CFrame end
+        if mHead then handle.CFrame = mHead.CFrame end
     end
 end
 
 -- =============================================
--- CAMERA / VIEW
+-- CAMERA
 -- =============================================
 RunService.RenderStepped:Connect(function()
     if viewEnabled and selectedPlayer and selectedPlayer.Character
@@ -700,42 +756,44 @@ RunService.RenderStepped:Connect(function()
             workspace.CurrentCamera.CameraSubject = lp.Character.Humanoid
         end
     end
-    if playerEspEnabled and selectedPlayer then
-        applyESP(selectedPlayer, Color3.fromRGB(255,255,0), "Alvo")
-    end
 end)
 
 -- =============================================
--- DROPDOWNS: ATUALIZACAO CENTRALIZADA
+-- DROPDOWNS CENTRALIZADOS
 -- =============================================
 local dropdownRefs = {}
-local function refreshAllDropdowns()
+local function refreshDropdowns()
     local names = getPlayerNames()
     for _, ref in pairs(dropdownRefs) do
         pcall(function() ref:SetOptions(names) end)
     end
 end
 
-Players.PlayerAdded:Connect(function()    task.wait(0.5) refreshAllDropdowns() end)
-Players.PlayerRemoving:Connect(function() task.wait(0.3) refreshAllDropdowns() end)
+Players.PlayerAdded:Connect(function()
+    task.wait(0.5)
+    refreshDropdowns()
+end)
+Players.PlayerRemoving:Connect(function()
+    task.wait(0.3)
+    refreshDropdowns()
+end)
 
 -- =============================================
--- UI TABS
+-- UI
 -- =============================================
-local T1 = Window:MakeTab({"Home", ""})
-local T2 = Window:MakeTab({"Inocente", ""})
+local T1 = Window:MakeTab({"Home",      ""})
+local T2 = Window:MakeTab({"Inocente",  ""})
 local T3 = Window:MakeTab({"Assassino", ""})
-local T4 = Window:MakeTab({"Xerife", ""})
-local T5 = Window:MakeTab({"Troll", ""})
-local T6 = Window:MakeTab({"Misc", ""})
+local T4 = Window:MakeTab({"Xerife",    ""})
+local T5 = Window:MakeTab({"Troll",     ""})
+local T6 = Window:MakeTab({"Misc",      ""})
 
-T1:AddParagraph({"Cherry Hub v3.7", "Fling Fix: Tracking, Orbit, Silent Aim e AutoShoot corrigidos."})
+T1:AddParagraph({"Cherry Hub v3.8", "Max Power: Flings reescritos, VoidFling, ESP corrigido."})
 
 -- ABA INOCENTE
 T2:AddSection({"Combate"})
 T2:AddToggle({Name="ESP (Murder e Xerife)", Default=false, Callback=function(v)
-    ESP_ENABLED = v
-    if not v then removeAllESP() end
+    ESP_ENABLED = v; if not v then removeAllESP() end
 end})
 T2:AddButton({"Roubar Arma do Xerife", function() roubarArma() end})
 T2:AddButton({"Fling Murder", function()
@@ -749,20 +807,19 @@ T2:AddToggle({Name="Auto Grab Gun", Default=false, Callback=function(v)
     if v then startAutoGrab()
     else if autoGrabConn then autoGrabConn:Disconnect() autoGrabConn = nil end end
 end})
-T2:AddParagraph({"Info Auto Grab", "Pega armas que caem no chao automaticamente."})
+T2:AddParagraph({"Info", "Pega armas que caem no chao automaticamente."})
 
 T2:AddSection({"Farm de Moedas"})
 T2:AddToggle({Name="Ativar Auto Farm", Default=false, Callback=function(v)
     COIN_ENABLED = v; if v then startCoinFarm() end
 end})
 T2:AddSlider({Name="Velocidade do Farm", Min=10, Max=200, Default=60, Callback=function(v) FARM_SPEED=v end})
-T2:AddParagraph({"Aviso de Seguranca", "Velocidade alta pode causar kick do servidor."})
+T2:AddParagraph({"Aviso", "Velocidade alta pode causar kick."})
 
 -- ABA ASSASSINO
 T3:AddSection({"ESP Assassino"})
 T3:AddToggle({Name="ESP (Inocentes e Xerife)", Default=false, Callback=function(v)
-    ESP_ASSASSINO_ENABLED = v
-    if not v then removeAllESP() end
+    ESP_ASSASSINO_ENABLED = v; if not v then removeAllESP() end
 end})
 
 T3:AddSection({"Hitbox"})
@@ -775,13 +832,12 @@ end})
 T3:AddSection({"Kill Aura"})
 T3:AddSlider({Name="Raio da Aura", Min=1, Max=60, Default=10, Callback=function(v) KILLAURA_RADIUS=v end})
 T3:AddToggle({Name="Ativar Kill Aura", Default=false, Callback=function(v)
-    KILLAURA_ENABLED = v
-    if v then startKillAura() end
+    KILLAURA_ENABLED = v; if v then startKillAura() end
 end})
 
 -- ABA XERIFE
 T4:AddSection({"Mira"})
-T4:AddToggle({Name="Silent Aim (Auto atira quando visivel)", Default=false, Callback=function(v)
+T4:AddToggle({Name="Silent Aim", Default=false, Callback=function(v)
     SILENT_AIM_ENABLED = v
     if v then startSilentAim()
     else if silentAimConn then silentAimConn:Disconnect() silentAimConn = nil end end
@@ -794,15 +850,15 @@ end})
 
 T4:AddSection({"Acoes"})
 T4:AddButton({"Auto Atirar no Murder", function() autoShootMurder() end})
-T4:AddParagraph({"Info", "Auto Atirar: move o projetil ate o Murder, voce nao se move. Silent Aim: atira sozinho quando Murder aparece na tela."})
+T4:AddParagraph({"Info", "Silent Aim atira sozinho quando Murder aparece na tela. Auto Atirar funciona em qualquer distancia."})
 
 -- ABA TROLL
 T5:AddSection({"Selecionar Alvo"})
-local pDropdown = T5:AddDropdown({
-    Name = "Escolher Player", Options = getPlayerNames(), Default = "",
-    Callback = function(v) selectedPlayer = Players:FindFirstChild(v) end
+local pd = T5:AddDropdown({
+    Name="Escolher Player", Options=getPlayerNames(), Default="",
+    Callback=function(v) selectedPlayer = Players:FindFirstChild(v) end
 })
-table.insert(dropdownRefs, pDropdown)
+table.insert(dropdownRefs, pd)
 
 T5:AddSection({"Acoes no Alvo"})
 T5:AddToggle({Name="Fling Alvo Infinito", Default=false, Callback=function(v)
@@ -810,7 +866,7 @@ T5:AddToggle({Name="Fling Alvo Infinito", Default=false, Callback=function(v)
     task.spawn(function()
         while flingTargetLoop do
             if selectedPlayer then executeFling(selectedPlayer) end
-            task.wait(0.3)
+            task.wait(0.2)
         end
     end)
 end})
@@ -821,48 +877,58 @@ end})
 T5:AddToggle({Name="View Alvo", Default=false, Callback=function(v) viewEnabled = v end})
 
 T5:AddSection({"Caos Total"})
-T5:AddButton({"Fling All Players", function()
+T5:AddButton({"Fling All", function()
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= lp and p.Character then
             task.spawn(function() executeFling(p) end)
-            task.wait(0.1)
+            task.wait(0.05)
         end
     end
 end})
 T5:AddButton({"GhostFling Murder", function()
-    local m = getMurder()
-    if m then task.spawn(function() executeGhostFling(m) end) end
+    local m = getMurder(); if m then task.spawn(function() executeGhostFling(m) end) end
 end})
 T5:AddButton({"GhostFling Xerife", function()
-    local x = getXerife()
-    if x then task.spawn(function() executeGhostFling(x) end) end
+    local x = getXerife(); if x then task.spawn(function() executeGhostFling(x) end) end
 end})
 T5:AddButton({"Orbit Fling Murder", function()
-    local m = getMurder()
-    if m then task.spawn(function() executeOrbitFling(m) end) end
+    local m = getMurder(); if m then task.spawn(function() executeOrbitFling(m) end) end
 end})
 T5:AddButton({"Orbit Fling Xerife", function()
-    local x = getXerife()
-    if x then task.spawn(function() executeOrbitFling(x) end) end
+    local x = getXerife(); if x then task.spawn(function() executeOrbitFling(x) end) end
 end})
 T5:AddButton({"Orbit Fling ALL", function()
     for _, p in pairs(Players:GetPlayers()) do
         if p ~= lp and p.Character then
             task.spawn(function() executeOrbitFling(p) end)
-            task.wait(0.1)
+            task.wait(0.05)
+        end
+    end
+end})
+T5:AddButton({"Void Fling Murder", function()
+    local m = getMurder(); if m then task.spawn(function() executeVoidFling(m) end) end
+end})
+T5:AddButton({"Void Fling Xerife", function()
+    local x = getXerife(); if x then task.spawn(function() executeVoidFling(x) end) end
+end})
+T5:AddButton({"Void Fling ALL", function()
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= lp and p.Character then
+            task.spawn(function() executeVoidFling(p) end)
+            task.wait(0.05)
         end
     end
 end})
 
 -- FUNCOES EM DESENVOLVIMENTO
 T5:AddSection({"Funcoes em Desenvolvimento"})
-local devDropdown = T5:AddDropdown({
-    Name = "Escolher Alvo (Dev)", Options = getPlayerNames(), Default = "",
-    Callback = function(v) devSelectedPlayer = Players:FindFirstChild(v) end
+local dd = T5:AddDropdown({
+    Name="Escolher Alvo (Dev)", Options=getPlayerNames(), Default="",
+    Callback=function(v) devSelectedPlayer = Players:FindFirstChild(v) end
 })
-table.insert(dropdownRefs, devDropdown)
+table.insert(dropdownRefs, dd)
 
-T5:AddButton({"Fling-InstantKill Alvo", function()
+T5:AddButton({"Fling Alvo", function()
     if devSelectedPlayer then task.spawn(function() executeFling(devSelectedPlayer) end) end
 end})
 T5:AddButton({"GhostFling Alvo", function()
@@ -871,11 +937,14 @@ end})
 T5:AddButton({"Orbit Fling Alvo", function()
     if devSelectedPlayer then task.spawn(function() executeOrbitFling(devSelectedPlayer) end) end
 end})
+T5:AddButton({"Void Fling Alvo", function()
+    if devSelectedPlayer then task.spawn(function() executeVoidFling(devSelectedPlayer) end) end
+end})
 T5:AddToggle({Name="View ESP Alvo (Dev)", Default=false, Callback=function(v)
     playerEspEnabled = v; viewEnabled = v
     if not v and devSelectedPlayer then removeESP(devSelectedPlayer) end
 end})
-T5:AddParagraph({"Aviso Dev", "Funcoes em teste. Podem nao funcionar em todas as situacoes."})
+T5:AddParagraph({"Aviso Dev", "Funcoes em teste."})
 
 -- ABA MISC
 T6:AddSection({"Movimentacao"})
